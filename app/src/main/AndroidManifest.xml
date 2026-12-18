@@ -10,8 +10,14 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <activity android:name=".ChargingActivity" android:exported="false"
+            android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen"
+            android:excludeFromRecents="true" android:taskAffinity="id.voltbloom.charging"
+            android:showWhenLocked="true" android:turnScreenOn="true"
+            android:launchMode="singleTask" android:noHistory="true"/>
         <service android:name=".PowerService" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-enabled power connection listener for temporary charging animation overlays"/>
         </service>
     </application>
 </manifest>
+

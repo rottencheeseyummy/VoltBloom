@@ -22,6 +22,10 @@ class MainActivity:Activity() {
     private lateinit var preview:TextView
     private val refreshers=mutableListOf<()->Unit>()
     private var waiting=false
+    private lateinit var testPower:TextView
+    private val statusListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, k ->
+        if(k=="enabled") power.post { refresh() }
+    }
     private var level=0
     private val batteryListener=object:BroadcastReceiver(){
         override fun onReceive(ctx:Context,intent:Intent){
@@ -54,7 +58,8 @@ class MainActivity:Activity() {
         title.setTextColor(accent)
         preview.background=panel(accent,r=30)
         preview.setTextColor(dark)
-        power.text=if(PowerService.running) "Aktif  •  Matikan otomatis" else "Aktifkan saat dicas"
+        testPower.visibility=if(PowerService.running) View.VISIBLE else View.GONE
+        power.text=if(PowerService.running) "Aktif  •  Matikan pemantauan" else "Aktifkan saat dicas"
         power.setTextColor(accent);power.background=panel(card,accent,30)
         refreshers.forEach { it() }
     }
@@ -110,6 +115,7 @@ class MainActivity:Activity() {
             power=label("",15,true)
             power.setOnClickListener {
                 if(PowerService.running) {
+                    prefs.edit().putBoolean("enabled",false).apply()
                     stopService(Intent(this@MainActivity,PowerService::class.java))
                     power.postDelayed({ refresh() },300)
                 } else if(Settings.canDrawOverlays(this@MainActivity)) enable()
@@ -127,6 +133,17 @@ class MainActivity:Activity() {
                     }.show()
             }
             put(power,50,10)
+            testPower=label("Uji tampilan saat dicas",15,true).apply {
+                background=panel(card)
+                setOnClickListener {
+                    if(Settings.canDrawOverlays(this@MainActivity)) {
+                        startForegroundService(Intent(this@MainActivity,PowerService::class.java).setAction(PowerService.TEST))
+                    } else {
+                        Toast.makeText(this@MainActivity,"Aktifkan kembali izin tampil di atas aplikasi lain",Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+            put(testPower,48,8)
             section("Gaya animasi")
             val strip=HorizontalScrollView(this@MainActivity).apply { isHorizontalScrollBarEnabled=false }
             val row=LinearLayout(this@MainActivity)
@@ -169,7 +186,7 @@ class MainActivity:Activity() {
             options("speed",listOf("0,5×","1×","1,5×","2×"))
             section("Durasi")
             options("time",durations.map { "$it dtk" })
-            put(label("Pilihan tersimpan otomatis. Jika charger sudah terpasang, cabut lalu sambungkan lagi. Tampilan di layar kunci bergantung pada perangkat.",13).apply {
+            put(label("Pilihan tersimpan otomatis. Jika animasi tidak muncul, coba tombol uji. Beberapa HP membatasi tampilan layar kunci dan aktivitas latar belakang.",13).apply {
                 gravity=Gravity.START;setTextColor(muted)
             },gap=20)
             put(label("Ikon Wikipe-tan  ·  Kredit ilustrasi",13).apply {
@@ -198,11 +215,22 @@ class MainActivity:Activity() {
         dialog.show()
         view.postDelayed({ if(dialog.isShowing)dialog.dismiss() },durations[option("time")]*1000L)
     }
-    private fun enable() {
+    private fun startMonitor() {
+        if(!Settings.canDrawOverlays(this)) return
         startForegroundService(Intent(this,PowerService::class.java))
         power.postDelayed({ refresh() },300)
-        if(Build.VERSION.SDK_INT>=33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)
+    }
+    private fun enable() {
+        if(Build.VERSION.SDK_INT>=33 &&
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED &&
+            !prefs.getBoolean("notificationsAsked",false)) {
+            prefs.edit().putBoolean("notificationsAsked",true).apply()
             requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),7)
+        } else startMonitor()
+    }
+    override fun onRequestPermissionsResult(code:Int,permissions:Array<out String>,results:IntArray) {
+        super.onRequestPermissionsResult(code,permissions,results)
+        if(code==7) startMonitor()
     }
     override fun onSaveInstanceState(outState:Bundle) {
         outState.putBoolean("waiting",waiting)
@@ -213,14 +241,21 @@ class MainActivity:Activity() {
         if(waiting) {
             waiting=false
             if(Settings.canDrawOverlays(this)) enable()
+        } else if(!Settings.canDrawOverlays(this)) {
+            prefs.edit().putBoolean("enabled",false).apply()
+            if(PowerService.running) stopService(Intent(this,PowerService::class.java))
+        } else if(prefs.getBoolean("enabled",false) && !PowerService.running) {
+            startMonitor()
         }
         refresh()
     }
     override fun onStart() {
         super.onStart()
+        prefs.registerOnSharedPreferenceChangeListener(statusListener)
         registerReceiver(batteryListener,IntentFilter(Intent.ACTION_BATTERY_CHANGED))
     }
     override fun onStop() {
+        prefs.unregisterOnSharedPreferenceChangeListener(statusListener)
         unregisterReceiver(batteryListener)
         super.onStop()
     }
