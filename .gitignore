@@ -1,0 +1,10 @@
+.cache/
+.gradle/
+.android/
+.kotlin/
+.idea/
+build/
+local.properties
+*.jks
+*.keystore
+*.log
