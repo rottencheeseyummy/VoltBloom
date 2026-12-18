@@ -172,6 +172,21 @@ class MainActivity:Activity() {
             put(label("Pilihan tersimpan otomatis. Jika charger sudah terpasang, cabut lalu sambungkan lagi. Tampilan di layar kunci bergantung pada perangkat.",13).apply {
                 gravity=Gravity.START;setTextColor(muted)
             },gap=20)
+            put(label("Ikon Wikipe-tan  ·  Kredit ilustrasi",13).apply {
+                setTextColor(muted)
+                setOnClickListener {
+                    val credit=label("",15).apply {
+                        setPadding(dp(22),dp(16),dp(22),dp(12))
+                        text=android.text.Html.fromHtml(
+                            "<a href='https://commons.wikimedia.org/wiki/File:Wikipe-tan_Avatar.png'>Wikipe-tan Avatar</a><br>SunRuikang dan Kasuga~enwiki<br><br>Ilustrasi asli dengan latar gradasi VoltBloom. Ikon ini menggunakan lisensi <a href='https://creativecommons.org/licenses/by-sa/4.0/'>CC BY-SA 4.0</a>.",
+                            android.text.Html.FROM_HTML_MODE_COMPACT)
+                        setLinkTextColor(accent)
+                        movementMethod=android.text.method.LinkMovementMethod.getInstance()
+                    }
+                    AlertDialog.Builder(this@MainActivity).setTitle("Kredit ikon").setView(credit)
+                        .setPositiveButton("Tutup",null).show()
+                }
+            },48,8)
         }
         refresh()
     }

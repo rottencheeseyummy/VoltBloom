@@ -21,3 +21,9 @@ Gunakan JDK 17, Android SDK 35 dan Gradle Wrapper. Jalankan `./gradlew assembleD
 - Aktifkan layanan saat pengisi daya sudah terpasang. Periksa bahwa animasi hanya muncul setelah sambungan baru.
 - Uji cabut, ketuk dan waktu habis secara terpisah. Pastikan layar kembali bisa digunakan.
 - Matikan layanan lalu pasang ulang charger untuk memastikan animasi berhenti.
+
+## Ikon dan APK
+
+Unduh APK terbaru di [GitHub Releases](https://github.com/rottencheeseyummy/VoltBloom/releases/latest).
+
+[Wikipe-tan Avatar](https://commons.wikimedia.org/wiki/File:Wikipe-tan_Avatar.png) oleh SunRuikang dan Kasuga~enwiki dari Wikimedia Commons. PNG asli dipasang di atas gradasi biru, mint, dan ungu. Ilustrasi dan komposisi ikon adaptif menggunakan [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

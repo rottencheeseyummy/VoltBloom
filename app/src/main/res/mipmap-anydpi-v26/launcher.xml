@@ -1,0 +1,6 @@
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/aurora"/>
+    <foreground>
+        <bitmap android:src="@drawable/wikipe_tan" android:gravity="fill" android:filter="true"/>
+    </foreground>
+</adaptive-icon>
